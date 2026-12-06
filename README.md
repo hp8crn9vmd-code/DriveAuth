@@ -19,7 +19,7 @@ Status: early development. See [docs/SPEC.md](docs/SPEC.md) for the functional s
 ./gradlew :app:assembleDebug
 ```
 
-Requires JDK 17 and the Android SDK.
+Requires JDK 21 and the Android SDK.
 
 ## License
 
