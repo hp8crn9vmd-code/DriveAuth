@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">DriveAuth</string>
+    <string name="status_idle">Not connected to a car.</string>
+</resources>
