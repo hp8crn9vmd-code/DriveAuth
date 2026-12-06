@@ -74,6 +74,10 @@ object Bodies {
         return w.toByteArray()
     }
 
+    /** MODULE_STATUS for a single module, sent when that module changes state. */
+    fun moduleStatus(module: Int, status: Int): ByteArray =
+        ProtoWriter().int(1, 1).message(2, ProtoWriter().int(1, module).int(2, status)).toByteArray()
+
     /** CARLIFE_DATA_SUBSCRIBE_DONE: echoes the requested module ids with a support flag. */
     fun subscribeDone(request: ByteArray, supported: Set<Int>): ByteArray {
         val ids = ProtoReader.fields(request).filter { it.number == 2 && it.bytes != null }

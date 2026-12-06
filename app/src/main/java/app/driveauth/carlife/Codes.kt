@@ -56,6 +56,7 @@ object Cmd {
 
     const val MEDIA_INIT = 0x00030001
     const val MEDIA_STOP = 0x00030002
+    const val MEDIA_PAUSE = 0x00030003
     const val MEDIA_DATA = 0x00030006
     const val TTS_INIT = 0x00040001
     const val TTS_STOP = 0x00040002

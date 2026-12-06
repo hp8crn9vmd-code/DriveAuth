@@ -34,6 +34,18 @@ class SendQueueTest {
         assertEquals(5L, q.droppedVideo)
     }
 
+    @Test fun audioBetweenControlAndVideoAndDropsOldest() {
+        val q = SendQueue(maxAudio = 2)
+        q.offerVideo(v(9), true)
+        repeat(3) { q.offerAudio(Message(Channel.MEDIA, Cmd.MEDIA_DATA, byteArrayOf(it.toByte()))) }
+        q.offerControl(c(Cmd.FOREGROUND))
+        assertEquals(Cmd.FOREGROUND, q.take()!!.type)
+        assertEquals(1, q.take()!!.body[0].toInt())
+        assertEquals(2, q.take()!!.body[0].toInt())
+        assertEquals(Cmd.VIDEO_DATA, q.take()!!.type)
+        assertEquals(1L, q.droppedAudio)
+    }
+
     @Test fun closedQueueReturnsNull() {
         val q = SendQueue()
         q.close()

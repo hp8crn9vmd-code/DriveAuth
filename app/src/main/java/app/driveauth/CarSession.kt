@@ -10,6 +10,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import app.driveauth.audio.CarAudio
 import app.driveauth.car.CarScreen
 import app.driveauth.car.TouchMapper
 import app.driveauth.carlife.Action
@@ -19,6 +20,7 @@ import app.driveauth.carlife.Handshake
 import app.driveauth.carlife.Message
 import app.driveauth.carlife.PhoneInfo
 import app.driveauth.carlife.VideoInfo
+import app.driveauth.desktop.Privileged
 import app.driveauth.link.AccessoryLink
 import app.driveauth.video.VideoEncoder
 
@@ -44,6 +46,7 @@ class CarSession(
 
     private var encoder: VideoEncoder? = null
     private var screen: CarScreen? = null
+    private var audio: CarAudio? = null
     @Volatile private var streaming = false
     @Volatile private var lastVideoAt = 0L
     private var ended = false
@@ -68,6 +71,9 @@ class CarSession(
                 streaming = true
                 encoder?.requestKeyFrame(withConfig = true)
                 Status.set("Showing DriveAuth on the car screen.")
+                if (Privileged.active && audio == null) {
+                    audio = CarAudio(context, link::send, link.queue::offerAudio).also { it.start() }
+                }
             }
             Action.VideoPause -> {
                 streaming = false
@@ -118,6 +124,8 @@ class CarSession(
         if (ended) return
         ended = true
         streaming = false
+        audio?.stop()
+        audio = null
         link.close(reason)
         main.post {
             screen?.release()
