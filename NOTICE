@@ -4,5 +4,10 @@ Licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-
 
 Third-party components
 ----------------------
-None yet. Each third-party component added to this repository is listed here with its name, source URL,
-license and copyright line.
+Each third-party component used by this repository is listed here with its name, source URL, license and
+copyright line.
+
+AutoBridge / Headswap CarLife protocol notes
+  https://github.com/hp8crn9vmd-code/AutoBridge (docs/carlife-protocol.md, docs/carlife-v2-handshake.md)
+  License: GPL-3.0. Used as the reference for the CarLife framing, message codes and handshake order in
+  app/src/main/java/app/driveauth/carlife. The code there is written for DriveAuth; no vendor keys are included.
