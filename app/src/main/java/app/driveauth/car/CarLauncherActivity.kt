@@ -17,6 +17,7 @@ import android.widget.GridView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import app.driveauth.Status
 import java.text.DateFormat
 import java.util.Date
 
@@ -120,7 +121,7 @@ class CarLauncherActivity : Activity() {
         try {
             startActivity(app.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options.toBundle())
         } catch (e: Exception) {
-            app.driveauth.Status.log("Could not open ${app.label}: ${e.message}")
+            Status.log("Could not open ${app.label}: ${e.message}")
         }
     }
 }
