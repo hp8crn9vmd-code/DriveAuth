@@ -57,6 +57,15 @@ class HandshakeTest {
         assertEquals(listOf(Action.Key(0x10)), k)
     }
 
+    @Test fun micDataAndVoiceMicFeature() {
+        val a = hs.onMessage(Message(Channel.VR, Cmd.VR_MIC_DATA, byteArrayOf(1, 2)))
+        assertTrue(a.single() is Action.MicData)
+        assertTrue(hs.headUnitMic)
+        val cfg = ProtoWriter().int(1, 1).message(2, ProtoWriter().string(1, "VOICE_MIC").int(2, 1)).toByteArray()
+        hs.onMessage(cmd(Cmd.HU_FEATURE_CONFIG_RESPONSE, cfg))
+        assertTrue(!hs.headUnitMic)
+    }
+
     @Test fun authRequestIsNotAnswered() =
         assertTrue(sent(hs.onMessage(cmd(Cmd.HU_AUTHEN_REQUEST, ProtoWriter().string(1, "x").toByteArray()))).isEmpty())
 }

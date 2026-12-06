@@ -11,6 +11,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import app.driveauth.audio.CarAudio
+import app.driveauth.audio.CarMic
 import app.driveauth.car.CarScreen
 import app.driveauth.car.TouchMapper
 import app.driveauth.carlife.Action
@@ -47,6 +48,8 @@ class CarSession(
     private var encoder: VideoEncoder? = null
     private var screen: CarScreen? = null
     private var audio: CarAudio? = null
+    @Volatile private var mic: CarMic? = null
+    private var micRequested = false
     @Volatile private var streaming = false
     @Volatile private var lastVideoAt = 0L
     private var ended = false
@@ -74,6 +77,11 @@ class CarSession(
                 if (Privileged.active && audio == null) {
                     audio = CarAudio(context, link::send, link.queue::offerAudio).also { it.start() }
                 }
+                if (Privileged.active && !micRequested && handshake.headUnitMic) {
+                    micRequested = true
+                    val m = CarMic(context, link::send)
+                    main.post { if (!ended && m.start()) mic = m }
+                }
             }
             Action.VideoPause -> {
                 streaming = false
@@ -82,6 +90,7 @@ class CarSession(
             is Action.FrameRate -> Status.log("Head unit asked for ${a.fps} fps.")
             is Action.Touch -> touch.map(a.event)?.let { c -> main.post { screen?.touch(c) } }
             is Action.Key -> main.post { screen?.key(a.code) }
+            is Action.MicData -> mic?.onData(a.pcm)
             is Action.FeatureConfig -> Status.log("Head unit features: ${a.values}")
             is Action.Note -> Status.log(a.text)
             Action.HeadUnitExit -> end("head unit exit")
@@ -126,6 +135,10 @@ class CarSession(
         streaming = false
         audio?.stop()
         audio = null
+        main.post {
+            mic?.stop()
+            mic = null
+        }
         link.close(reason)
         main.post {
             screen?.release()

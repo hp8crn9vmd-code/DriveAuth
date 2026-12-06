@@ -13,6 +13,7 @@ sealed interface Action {
     data class FrameRate(val fps: Int) : Action
     data class Touch(val event: TouchEvent) : Action
     data class Key(val code: Int) : Action
+    data class MicData(val pcm: ByteArray) : Action
     data class FeatureConfig(val values: Map<String, Int>) : Action
     data class Note(val text: String) : Action
     data object HeadUnitExit : Action
@@ -39,9 +40,13 @@ class Handshake(
         private set
     private var matched = false
 
+    /** False when the head unit says its microphone is not to be used (VOICE_MIC 1 = phone, 2 = none). */
+    val headUnitMic: Boolean get() = (features["VOICE_MIC"] ?: 0) == 0
+
     fun onMessage(m: Message): List<Action> = when (m.channel) {
         Channel.CMD -> onCmd(m)
         Channel.TOUCH -> onTouch(m)
+        Channel.VR -> if (m.type == Cmd.VR_MIC_DATA && m.body.isNotEmpty()) listOf(Action.MicData(m.body)) else emptyList()
         else -> emptyList()
     }
 
