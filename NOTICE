@@ -11,3 +11,16 @@ AutoBridge / Headswap CarLife protocol notes
   https://github.com/hp8crn9vmd-code/AutoBridge (docs/carlife-protocol.md, docs/carlife-v2-handshake.md)
   License: GPL-3.0. Used as the reference for the CarLife framing, message codes and handshake order in
   app/src/main/java/app/driveauth/carlife. The code there is written for DriveAuth; no vendor keys are included.
+
+Kadb
+  https://github.com/Flyfish233/Kadb (Maven: com.flyfishxu:kadb)
+  License: Apache-2.0. Wireless-debugging pairing and ADB shell to the phone itself.
+
+HiddenApiBypass
+  https://github.com/LSPosed/AndroidHiddenApiBypass (Maven: org.lsposed.hiddenapibypass:hiddenapibypass)
+  License: Apache-2.0. Calls to hidden framework methods needed for the car desktop.
+
+Phone activation approach
+  The idea of pairing with the phone's own wireless debugging and running DriveAuth under a shell-started
+  instrumentation follows AutoBridge and headswap_desk (https://github.com/SadykovIV/headswap_desk), both GPL-3.0.
+  The DriveAuth code is written separately.
