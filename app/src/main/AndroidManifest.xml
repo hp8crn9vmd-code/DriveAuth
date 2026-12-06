@@ -40,5 +40,16 @@
             android:name=".CarLinkService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <service
+            android:name=".desktop.ActivationService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
     </application>
+
+    <!-- Started from a shell (wireless debugging or adb) to give DriveAuth desktop access. -->
+    <instrumentation
+        android:name=".desktop.DesktopInstrumentation"
+        android:label="DriveAuth desktop access"
+        android:targetPackage="app.driveauth" />
 </manifest>
