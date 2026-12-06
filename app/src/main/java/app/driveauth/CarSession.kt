@@ -2,8 +2,6 @@
 package app.driveauth
 
 import android.content.Context
-import android.hardware.display.DisplayManager
-import android.hardware.display.VirtualDisplay
 import android.hardware.usb.UsbAccessory
 import android.hardware.usb.UsbManager
 import android.os.Build
@@ -12,7 +10,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
-import app.driveauth.car.CarHome
+import app.driveauth.car.CarScreen
 import app.driveauth.car.TouchMapper
 import app.driveauth.carlife.Action
 import app.driveauth.carlife.Channel
@@ -45,8 +43,7 @@ class CarSession(
     private val touch = TouchMapper()
 
     private var encoder: VideoEncoder? = null
-    private var display: VirtualDisplay? = null
-    private var home: CarHome? = null
+    private var screen: CarScreen? = null
     @Volatile private var streaming = false
     @Volatile private var lastVideoAt = 0L
     private var ended = false
@@ -77,8 +74,8 @@ class CarSession(
                 Status.log("Head unit paused video.")
             }
             is Action.FrameRate -> Status.log("Head unit asked for ${a.fps} fps.")
-            is Action.Touch -> touch.map(a.event)?.let { c -> main.post { home?.inject(c) } }
-            is Action.Key -> Status.log("Key ${a.code} from the car.")
+            is Action.Touch -> touch.map(a.event)?.let { c -> main.post { screen?.touch(c) } }
+            is Action.Key -> main.post { screen?.key(a.code) }
             is Action.FeatureConfig -> Status.log("Head unit features: ${a.values}")
             is Action.Note -> Status.log(a.text)
             Action.HeadUnitExit -> end("head unit exit")
@@ -93,11 +90,7 @@ class CarSession(
         encoder = enc
         main.post {
             if (ended) return@post
-            val dm = context.getSystemService(DisplayManager::class.java)
-            val dpi = (minOf(v.width, v.height) * 160 / 480).coerceIn(120, 320)
-            val vd = dm.createVirtualDisplay("DriveAuth car", v.width, v.height, dpi, enc.surface, 0)
-            display = vd
-            home = CarHome(context, vd.display, "${v.width}x${v.height} at ${v.fps} fps").also { it.show() }
+            screen = CarScreen.create(context, enc.surface, v.width, v.height, v.fps)
         }
     }
 
@@ -127,10 +120,8 @@ class CarSession(
         streaming = false
         link.close(reason)
         main.post {
-            home?.dismiss()
-            home = null
-            display?.release()
-            display = null
+            screen?.release()
+            screen = null
             encoder?.release()
             encoder = null
             Status.set("Disconnected ($reason).")

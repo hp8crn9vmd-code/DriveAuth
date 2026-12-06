@@ -48,7 +48,9 @@ class AdbDiscovery(context: Context, private val onFound: (Kind, String, Int) ->
         val (kind, info) = queue.removeFirstOrNull() ?: return
         resolving = true
         nsd.resolveService(info, object : NsdManager.ResolveListener {
-            override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) = done()
+            override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) {
+                done()
+            }
             override fun onServiceResolved(serviceInfo: NsdServiceInfo) {
                 val host = serviceInfo.host?.hostAddress
                 val port = serviceInfo.port
@@ -58,9 +60,11 @@ class AdbDiscovery(context: Context, private val onFound: (Kind, String, Int) ->
                 done()
             }
 
-            private fun done() = main.post {
-                resolving = false
-                resolveNext()
+            private fun done() {
+                main.post {
+                    resolving = false
+                    resolveNext()
+                }
             }
         })
     }
