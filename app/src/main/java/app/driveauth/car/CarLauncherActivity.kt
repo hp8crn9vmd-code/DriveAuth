@@ -57,7 +57,7 @@ class CarLauncherActivity : Activity() {
     private lateinit var filterRow: LinearLayout
     private lateinit var pane1: LinearLayout
     private lateinit var pane2: LinearLayout
-    private lateinit var right: FrameLayout
+    private lateinit var rightSide: FrameLayout
     private lateinit var window1: AppWindowView
     private lateinit var window2: AppWindowView
     private lateinit var label1: TextView
@@ -168,7 +168,7 @@ class CarLauncherActivity : Activity() {
         pane1 = pane(label1, window1, 1)
         pane2 = pane(label2, window2, 2)
         music = MusicWidget(this) { pkg -> openFullScreen(packageManager.getLaunchIntentForPackage(pkg)) }
-        right = FrameLayout(this).apply {
+        rightSide = FrameLayout(this).apply {
             addView(music)
             addView(pane2)
         }
@@ -181,7 +181,7 @@ class CarLauncherActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             addView(pane1, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, prefs.split))
             addView(handle, LinearLayout.LayoutParams(dp(16), ViewGroup.LayoutParams.MATCH_PARENT))
-            addView(right, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f - prefs.split))
+            addView(rightSide, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f - prefs.split))
         }
         handle.setOnTouchListener { v, ev ->
             val split = LauncherLayout.splitForHandle(v.left + ev.x, home.width, v.width)
@@ -210,7 +210,7 @@ class CarLauncherActivity : Activity() {
 
     private fun applySplit(split: Float) {
         (pane1.layoutParams as LinearLayout.LayoutParams).weight = split
-        (right.layoutParams as LinearLayout.LayoutParams).weight = 1f - split
+        (rightSide.layoutParams as LinearLayout.LayoutParams).weight = 1f - split
         home.requestLayout()
     }
 
