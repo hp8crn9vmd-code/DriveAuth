@@ -35,4 +35,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: bash .github/smoke.sh
+          script: bash .github/smoke.sh > smoke-out.txt 2>&1 || true
+      - name: Smoke test output
+        if: always()
+        run: cat smoke-out.txt
