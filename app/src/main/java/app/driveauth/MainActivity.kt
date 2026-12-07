@@ -3,26 +3,34 @@ package app.driveauth
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.hardware.usb.UsbManager
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import app.driveauth.car.LauncherLayout
+import app.driveauth.car.LauncherPrefs
 import app.driveauth.desktop.ActivationService
 import app.driveauth.desktop.Privileged
+import app.driveauth.notify.CarNotificationListener
 
 class MainActivity : Activity() {
     private lateinit var state: TextView
     private lateinit var access: TextView
     private lateinit var activate: Button
     private lateinit var log: TextView
+    private lateinit var musicAccess: Button
     private val refresh = {
         state.text = Status.state
         access.text = if (Privileged.active) "Desktop access: on" else "Desktop access: off"
         activate.isEnabled = !Privileged.active
+        musicAccess.text = if (CarNotificationListener.allowed(this)) "Music info on the car: allowed" else "Allow music info on the car"
         log.text = Status.recent().joinToString("\n")
     }
 
@@ -45,6 +53,22 @@ class MainActivity : Activity() {
                 "restarts.\n\nFrom a computer instead:\nadb shell \"${Privileged.startCommand(packageName, 0)}\""
             setTextIsSelectable(true)
         }
+        musicAccess = Button(this).apply {
+            setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        }
+        val prefs = LauncherPrefs(this)
+        val dockRight = CheckBox(this).apply {
+            text = "Car dock on the right"
+            isChecked = prefs.dockEdge == LauncherLayout.DockEdge.RIGHT
+            setOnCheckedChangeListener { _, on ->
+                prefs.dockEdge = if (on) LauncherLayout.DockEdge.RIGHT else LauncherLayout.DockEdge.LEFT
+            }
+        }
+        val launcherHelp = TextView(this).apply {
+            textSize = 13f
+            text = "Car launcher: music info uses notification access to read what is playing. " +
+                "The dock side applies the next time the car screen starts."
+        }
         log = TextView(this).apply {
             textSize = 12f
             typeface = Typeface.MONOSPACE
@@ -57,6 +81,9 @@ class MainActivity : Activity() {
             addView(access)
             addView(activate)
             addView(help)
+            addView(musicAccess)
+            addView(dockRight)
+            addView(launcherHelp)
             addView(log)
         }
         setContentView(ScrollView(this).apply { addView(col) })
