@@ -72,7 +72,10 @@ class FakeCarReceiver : BroadcastReceiver() {
     }
 
     private fun shot(context: Context) {
-        val bmp = last ?: return Log.w(TAG, "no frame yet")
+        val bmp = last ?: run {
+            Log.w(TAG, "no frame yet")
+            return
+        }
         File(context.filesDir, "fake-car.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         Log.i(TAG, "frame saved ${bmp.width} x ${bmp.height}")
     }
