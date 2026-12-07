@@ -6,7 +6,7 @@ car() { adb shell am broadcast -a app.driveauth.debug.FAKE_CAR -n app.driveauth/
 shot() {
   car --es cmd shot; sleep 2
   adb exec-out run-as app.driveauth cat files/fake-car.png > "shot-$1.png"
-  set +x; echo "SHOT-BEGIN $1"; base64 -w0 "shot-$1.png"; echo; echo "SHOT-END $1"; set -x
+  set +x; echo "SHOT-BEGIN $1"; base64 -w 3000 "shot-$1.png"; echo "SHOT-END $1"; set -x
 }
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -c
@@ -20,6 +20,9 @@ sleep 15
 echo "== fake car 1280x720"
 car --es cmd start --ei w 1280 --ei h 720
 sleep 12
+echo "== crash so far"
+adb logcat -d -b crash | head -60
+adb logcat -d | grep -E "DriveAuth|AndroidRuntime" | tail -40
 shot home
 echo "== tap All apps in the dock"
 car --es cmd tap --ei x 57 --ei y 138

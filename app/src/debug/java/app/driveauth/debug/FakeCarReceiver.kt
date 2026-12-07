@@ -76,7 +76,10 @@ class FakeCarReceiver : BroadcastReceiver() {
             Log.w(TAG, "no frame yet")
             return
         }
-        File(context.filesDir, "fake-car.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // Half size JPEG keeps the test log small.
+        val small = Bitmap.createScaledBitmap(bmp, bmp.width / 2, bmp.height / 2, true)
+        File(context.filesDir, "fake-car.png").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 80, it) }
+        small.recycle()
         Log.i(TAG, "frame saved ${bmp.width} x ${bmp.height}")
     }
 
