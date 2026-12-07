@@ -26,12 +26,18 @@ class MainActivity : Activity() {
     private lateinit var activate: Button
     private lateinit var log: TextView
     private lateinit var musicAccess: Button
+    private lateinit var crash: TextView
+    private lateinit var crashButtons: LinearLayout
     private val refresh = {
         state.text = Status.state
         access.text = if (Privileged.active) "Desktop access: on" else "Desktop access: off"
         activate.isEnabled = !Privileged.active
         musicAccess.text = if (CarNotificationListener.allowed(this)) "Music info on the car: allowed" else "Allow music info on the car"
         log.text = Status.recent().joinToString("\n")
+        val report = CrashLog.read(this)
+        crash.text = report?.let { "DriveAuth stopped last time. Please send a screenshot of this:\n\n$it" } ?: ""
+        crash.visibility = if (report == null) android.view.View.GONE else android.view.View.VISIBLE
+        crashButtons.visibility = crash.visibility
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,9 +80,35 @@ class MainActivity : Activity() {
             typeface = Typeface.MONOSPACE
             setPadding(0, 24, 0, 0)
         }
+        crash = TextView(this).apply {
+            textSize = 12f
+            typeface = Typeface.MONOSPACE
+            setTextColor(android.graphics.Color.rgb(255, 170, 120))
+            setTextIsSelectable(true)
+            setPadding(0, 0, 0, 16)
+        }
+        crashButtons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(Button(this@MainActivity).apply {
+                text = "Share crash report"
+                setOnClickListener {
+                    val text = CrashLog.read(this@MainActivity) ?: return@setOnClickListener
+                    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Share crash report"))
+                }
+            })
+            addView(Button(this@MainActivity).apply {
+                text = "Clear"
+                setOnClickListener {
+                    CrashLog.clear(this@MainActivity)
+                    refresh()
+                }
+            })
+        }
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 48, 48, 48)
+            addView(crash)
+            addView(crashButtons)
             addView(state)
             addView(access)
             addView(activate)
